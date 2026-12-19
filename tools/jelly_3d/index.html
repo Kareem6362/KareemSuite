@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JellyCube — قطعة الجيلي التفاعلية ثلاثية الأبعاد</title>
+    <link rel="icon" type="image/x-icon" href="../icons/jellycube.ico">
+    <style>
+        :root {
+            --accent: #d946ef;
+            --accent-hover: #e879f9;
+            --accent-lip: #86198f;
+            /* Obsidian Charcoal Dark */
+            --bg: #141416;
+            --surface-top: #24242A;
+            --surface-bot: #1B1B20;
+            --border-top: #3E3E48;
+            --border-side: #2C2C34;
+            --border-lip: #09090B;
+            --sunk-bg: #111114;
+            --sunk-border: #2E2E36;
+            --text: #F2F2F5;
+            --text-muted: #A1A1AA;
+            --btn-top: #34343D;
+            --btn-bot: #25252C;
+            --btn-hover-top: #42424E;
+            --btn-hover-bot: #2F2F38;
+            --btn-border-top: #4E4E5A;
+            --btn-border-side: #35353F;
+            --btn-lip: #0B0B0F;
+        }
+        body.light-studio {
+            /* Warm Ivory Off-White */
+            --bg: #F2EFE9;
+            --surface-top: #FCFBF8;
+            --surface-bot: #F2EDE4;
+            --border-top: #FFFFFF;
+            --border-side: #DCD6CB;
+            --border-lip: #C4BDB0;
+            --sunk-bg: #E4DFD5;
+            --sunk-border: #CCC5B8;
+            --text: #1C1B19;
+            --text-muted: #5C574F;
+            --btn-top: #FFFFFF;
+            --btn-bot: #E7E1D7;
+            --btn-hover-top: #FFFFFF;
+            --btn-hover-bot: #EFEAE1;
+            --btn-border-top: #FFFFFF;
+            --btn-border-side: #D1C9BC;
+            --btn-lip: #B5ACA0;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+        #webgl-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+            touch-action: none;
+        }
+        #webgl-canvas:active {
+            cursor: grabbing;
+        }
+
+        /* 3D Raised Tactile HUD Header */
+        .hud-header {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            background: linear-gradient(180deg, var(--surface-top), var(--surface-bot));
+            padding: 12px 18px;
+            border-radius: 16px;
+            border-top: 1px solid var(--border-top);
+            border-left: 1px solid var(--border-side);
+            border-right: 1px solid var(--border-side);
+            border-bottom: 4px solid var(--border-lip);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            z-index: 100;
+            transition: background 0.25s, border-color 0.25s;
+        }
+        body.light-studio .hud-header {
+            box-shadow: 0 10px 26px rgba(28, 27, 25, 0.10);
+        }
+        .hud-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .vip-badge {
+            background: linear-gradient(180deg, var(--accent-hover), var(--accent));
+            color: #FFFFFF;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 3px 9px;
+            border-radius: 7px;
+            border-top: 1px solid #f5d0fe;
+            border-bottom: 2px solid var(--accent-lip);
+            letter-spacing: 0.5px;
+        }
+        .hud-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Explicit 2-Button 3D Extruded Theme Switcher */
+        .theme-switcher {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--sunk-bg);
+            border: 1px solid var(--sunk-border);
+            border-radius: 12px;
+            padding: 3px;
+            direction: ltr;
+        }
+        .theme-seg-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            border-bottom: 3px solid transparent;
+            border-radius: 9px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.08s ease, background 0.18s ease, color 0.18s ease;
+        }
+        .theme-seg-btn:hover:not(.active) {
+            color: var(--text);
+            background: rgba(217, 70, 239, 0.10);
+        }
+        .theme-seg-btn.active {
+            background: linear-gradient(180deg, var(--accent-hover), var(--accent));
+            color: #FFFFFF;
+            border-top: 1px solid #f5d0fe;
+            border-left: 1px solid var(--accent);
+            border-right: 1px solid var(--accent);
+            border-bottom: 3px solid var(--accent-lip);
+        }
+        .theme-seg-btn:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+        }
+
+        /* Bottom 3D Tactile Controls Bar */
+        .controls-bar {
+            position: absolute;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, var(--surface-top), var(--surface-bot));
+            padding: 12px 20px;
+            border-radius: 20px;
+            border-top: 1px solid var(--border-top);
+            border-left: 1px solid var(--border-side);
+            border-right: 1px solid var(--border-side);
+            border-bottom: 4px solid var(--border-lip);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.30);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            max-width: 95vw;
+            z-index: 100;
+            transition: background 0.25s, border-color 0.25s;
+        }
+        body.light-studio .controls-bar {
+            box-shadow: 0 12px 30px rgba(28, 27, 25, 0.10);
+        }
+        .flavor-group {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .flavor-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+        .flavor-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.32), 0 4px 10px rgba(0, 0, 0, 0.22);
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .flavor-btn:hover {
+            transform: scale(1.16) translateY(-1px);
+        }
+        .flavor-btn:active {
+            transform: scale(1.06) translateY(2px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.32);
+        }
+        .flavor-btn.active {
+            transform: scale(1.20);
+            border-color: var(--accent-hover);
+            box-shadow: 0 0 14px rgba(217, 70, 239, 0.72);
+        }
+        body.light-studio .flavor-btn.active {
+            border-color: #1C1B19;
+        }
+
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .slider-group input[type=range] {
+            accent-color: var(--accent);
+            cursor: pointer;
+            width: 88px;
+        }
+
+        /* Tactile 3D Beveled Buttons that physically depress on :active */
+        .action-btn {
+            background: linear-gradient(180deg, var(--btn-top), var(--btn-bot));
+            color: var(--text);
+            border-top: 1px solid var(--btn-border-top);
+            border-left: 1px solid var(--btn-border-side);
+            border-right: 1px solid var(--btn-border-side);
+            border-bottom: 4px solid var(--btn-lip);
+            border-radius: 11px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.08s ease, border-color 0.18s ease, background 0.18s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .action-btn:hover {
+            background: linear-gradient(180deg, var(--btn-hover-top), var(--btn-hover-bot));
+            border-top-color: var(--accent);
+            border-left-color: var(--accent);
+            border-right-color: var(--accent);
+            border-bottom-color: var(--accent-lip);
+        }
+        .action-btn:active {
+            transform: translateY(3px);
+            border-bottom-width: 1px;
+        }
+
+        /* Floating Hint */
+        .hint-pill {
+            position: absolute;
+            top: 20px;
+            left: 24px;
+            background: linear-gradient(180deg, var(--surface-top), var(--surface-bot));
+            padding: 10px 16px;
+            border-radius: 14px;
+            border-top: 1px solid var(--border-top);
+            border-left: 1px solid var(--border-side);
+            border-right: 1px solid var(--border-side);
+            border-bottom: 3px solid var(--border-lip);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+            z-index: 100;
+        }
+        body.light-studio .hint-pill {
+            box-shadow: 0 6px 18px rgba(28, 27, 25, 0.08);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hud-header">
+        <div>
+            <div class="hud-title">
+                <span>🍮 JellyCube</span>
+                <span class="vip-badge">3D STUDIO</span>
+            </div>
+            <div class="hud-desc">بيئة الجيلي التفاعلية ثلاثية الأبعاد بفيزياء المطّ الحقيقي</div>
+        </div>
+        <div class="theme-switcher" role="group" aria-label="Theme Switcher">
+            <button type="button" class="theme-seg-btn active" id="btn-theme-dark" onclick="setStudioTheme('dark')">🌙 Dark</button>
+            <button type="button" class="theme-seg-btn" id="btn-theme-light" onclick="setStudioTheme('light')">☀️ Off-White</button>
+        </div>
+    </div>
+
+    <div class="hint-pill">
+        💡 كليك شمال واسحب عشان تمط الجيلي • كليك يمين (أو Shift) عشان ترميها يمين وشمال!
+    </div>
+
+    <div class="controls-bar">
+        <div class="flavor-group">
+            <span class="flavor-label">النكهة:</span>
+            <div class="flavor-btn active" style="background: #d946ef;" onclick="setJellyColor(0xd946ef, 'فوشيا', this)" title="فوشيا JellyCube"></div>
+            <div class="flavor-btn" style="background: #ff2a6d;" onclick="setJellyColor(0xff2a6d, 'فراولة', this)" title="فراولة حمراء"></div>
+            <div class="flavor-btn" style="background: #00f0ff;" onclick="setJellyColor(0x00f0ff, 'توت أزرق', this)" title="توت أزرق كهربائي"></div>
+            <div class="flavor-btn" style="background: #39ff14;" onclick="setJellyColor(0x39ff14, 'تفاح أخضر', this)" title="تفاح نيون"></div>
+            <div class="flavor-btn" style="background: #ffb703;" onclick="setJellyColor(0xffb703, 'مانجو ذهبي', this)" title="مانجو ذهبي"></div>
+            <div class="flavor-btn" style="background: #9d4edd;" onclick="setJellyColor(0x9d4edd, 'عنب ملكي', this)" title="عنب بنفسجي"></div>
+        </div>
+
+        <div class="slider-group">
+            <span>الرجفة (Jiggle):</span>
+            <input type="range" id="wobble-slider" min="1" max="10" value="6" oninput="updatePhysics()">
+        </div>
+
+        <div class="slider-group">
+            <span>المرونة:</span>
+            <input type="range" id="stiffness-slider" min="1" max="10" value="5" oninput="updatePhysics()">
+        </div>
+
+        <button type="button" class="action-btn" onclick="dropNewJelly()">
+            🔄 إلقاء قطعة جديدة
+        </button>
+
+        <button type="button" class="action-btn" onclick="toggleFullscreen()">
+            ⛶ ملء الشاشة
+        </button>
+    </div>
+
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Local Three.js -->
+    <script src="three.min.js"></script>
+
+    <script>
+        // -------------------------------------------------------------
+        // Web Audio Synthesizer for Squeak / Boing / Splat Jelly Sound
+        // -------------------------------------------------------------
+        let audioCtx = null;
+        let lastSoundTime = 0;
+        function playJellySound(type = 'pull') {
+            const nowMs = performance.now();
+            if (nowMs - lastSoundTime < 45) return;
+            lastSoundTime = nowMs;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'pull') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.exponentialRampToValueAtTime(580, now + 0.15);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                } else if (type === 'bounce') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(450, now);
+                    osc.frequency.exponentialRampToValueAtTime(140, now + 0.25);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                }
+            } catch (e) {}
+        }
+
+        // -------------------------------------------------------------
+        // Three.js Scene Setup (Obsidian Dark / Warm Ivory Off-White)
+        // -------------------------------------------------------------
+        const canvas = document.getElementById('webgl-canvas');
+        const scene = new THREE.Scene();
+        let isDarkStudio = true;
+        scene.background = new THREE.Color(0x141416);
+        scene.fog = new THREE.FogExp2(0x141416, 0.018);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 7, 18);
+        camera.lookAt(0, 2.2, 0);
+
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+
+        // Studio Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+        scene.add(ambientLight);
+
+        const mainLight = new THREE.DirectionalLight(0xffffff, 1.35);
+        mainLight.position.set(12, 22, 14);
+        mainLight.castShadow = true;
+        mainLight.shadow.mapSize.width = 1024;
+        mainLight.shadow.mapSize.height = 1024;
+        mainLight.shadow.camera.near = 0.5;
+        mainLight.shadow.camera.far = 60;
+        mainLight.shadow.camera.left = -16;
+        mainLight.shadow.camera.right = 16;
+        mainLight.shadow.camera.top = 16;
+        mainLight.shadow.camera.bottom = -16;
+        mainLight.shadow.bias = -0.0003;
+        scene.add(mainLight);
+
+        const rimLight = new THREE.DirectionalLight(0xd946ef, 0.85);
+        rimLight.position.set(-14, 10, -10);
+        scene.add(rimLight);
+
+        const fillLight = new THREE.DirectionalLight(0xe879f9, 0.42);
+        fillLight.position.set(0, 10, -16);
+        scene.add(fillLight);
+
+        // Studio Floor
+        const floorGeo = new THREE.PlaneGeometry(120, 120);
+        const floorMat = new THREE.ShadowMaterial({ opacity: 0.35 });
+        const floor = new THREE.Mesh(floorGeo, floorMat);
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = 0;
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        let gridHelper = new THREE.GridHelper(60, 40, 0x32323b, 0x1f1f24);
+        gridHelper.position.y = 0.01;
+        scene.add(gridHelper);
+
+        function setStudioTheme(mode) {
+            isDarkStudio = (mode !== 'light');
+            document.body.classList.toggle('light-studio', !isDarkStudio);
+            const bgHex = isDarkStudio ? 0x141416 : 0xf2efe9;
+            scene.background.setHex(bgHex);
+            scene.fog.color.setHex(bgHex);
+            floorMat.opacity = isDarkStudio ? 0.36 : 0.14;
+
+            scene.remove(gridHelper);
+            gridHelper.geometry.dispose();
+            gridHelper = isDarkStudio
+                ? new THREE.GridHelper(60, 40, 0x32323b, 0x1f1f24)
+                : new THREE.GridHelper(60, 40, 0xd1cbc0, 0xe4dfd5);
+            gridHelper.position.y = 0.01;
+            scene.add(gridHelper);
+
+            const darkBtn = document.getElementById('btn-theme-dark');
+            const lightBtn = document.getElementById('btn-theme-light');
+            if (darkBtn) darkBtn.classList.toggle('active', isDarkStudio);
+            if (lightBtn) lightBtn.classList.toggle('active', !isDarkStudio);
+
+            try { localStorage.setItem('jellycube_theme', isDarkStudio ? 'dark' : 'light'); } catch (e) {}
+        }
+
+        function toggleStudioTheme() {
+            setStudioTheme(isDarkStudio ? 'light' : 'dark');
+        }
+
+        try {
+            const savedTheme = localStorage.getItem('jellycube_theme');
+            if (savedTheme === 'light' || savedTheme === 'dark') {
+                setStudioTheme(savedTheme);
+            }
+        } catch (e) {}
+
+        // -------------------------------------------------------------
+        // Jelly Mesh & Zero-GC Soft-Body Vertex Spring Physics
+        // -------------------------------------------------------------
+        let jellyMesh = null;
+        let jellyMaterial = null;
+        let originalPositions = null; // Float32Array [x,y,z,...]
+        let vertexVelocities = null;  // Float32Array [vx,vy,vz,...]
+        let vertexCount = 0;
+
+        let jellyPos = new THREE.Vector3(0, 3.5, 0);
+        let jellyVel = new THREE.Vector3(0, 0, 0);
+        const gravity = -0.018;
+        const groundY = 1.9;
+
+        let springStiffness = 0.065;
+        let damping = 0.88;
+        const pullInfluenceRadius = 2.4;
+        const pullInfluenceRadiusSq = pullInfluenceRadius * pullInfluenceRadius;
+
+        // Pre-allocated scratch vectors (zero per-frame heap allocation)
+        const _tmpCamDir = new THREE.Vector3();
+        const _localHit = new THREE.Vector3();
+        const _localTarget = new THREE.Vector3();
+
+        function createJelly() {
+            if (jellyMesh) {
+                scene.remove(jellyMesh);
+                jellyMesh.geometry.dispose();
+                if (jellyMaterial) jellyMaterial.dispose();
+            }
+
+            const geo = new THREE.BoxGeometry(3.6, 3.6, 3.6, 14, 14, 14);
+            const posAttr = geo.attributes.position;
+            const tmp = new THREE.Vector3();
+
+            for (let i = 0; i < posAttr.count; i++) {
+                tmp.set(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i));
+                const len = tmp.length();
+                if (len > 0) {
+                    tmp.normalize().multiplyScalar(Math.pow(len, 0.95) * 1.05);
+                    posAttr.setXYZ(i, tmp.x, tmp.y, tmp.z);
+                }
+            }
+            geo.computeVertexNormals();
+
+            vertexCount = posAttr.count;
+            originalPositions = new Float32Array(vertexCount * 3);
+            vertexVelocities = new Float32Array(vertexCount * 3);
+            for (let i = 0; i < vertexCount; i++) {
+                const i3 = i * 3;
+                originalPositions[i3] = posAttr.getX(i);
+                originalPositions[i3 + 1] = posAttr.getY(i);
+                originalPositions[i3 + 2] = posAttr.getZ(i);
+            }
+
+            jellyMaterial = new THREE.MeshPhysicalMaterial({
+                color: 0xd946ef,
+                roughness: 0.08,
+                metalness: 0.04,
+                transmission: 0.72,
+                thickness: 2.2,
+                ior: 1.38,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.05,
+                reflectivity: 0.6,
+                transparent: true,
+                opacity: 0.95
+            });
+
+            jellyMesh = new THREE.Mesh(geo, jellyMaterial);
+            jellyMesh.castShadow = true;
+            jellyMesh.receiveShadow = false;
+            jellyMesh.position.copy(jellyPos);
+            scene.add(jellyMesh);
+        }
+
+        createJelly();
+
+        // -------------------------------------------------------------
+        // Pointer Dragging, Pulling & Throwing Interaction
+        // -------------------------------------------------------------
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        const dragPlane = new THREE.Plane();
+        const planeIntersect = new THREE.Vector3();
+
+        let isDragging = false;
+        let dragMode = 'pull';
+        let selectedVertexIndex = -1;
+        const dragTargetPoint = new THREE.Vector3();
+
+        const lastMousePos = new THREE.Vector3();
+        const mouseVelocity = new THREE.Vector3();
+        let lastMoveTime = performance.now();
+
+        canvas.addEventListener('pointerdown', (e) => {
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObject(jellyMesh);
+
+            if (intersects.length > 0) {
+                isDragging = true;
+                canvas.setPointerCapture(e.pointerId);
+                const hitPoint = intersects[0].point;
+
+                camera.getWorldDirection(_tmpCamDir).negate();
+                dragPlane.setFromNormalAndCoplanarPoint(_tmpCamDir, hitPoint);
+
+                if (e.button === 2 || e.shiftKey) {
+                    dragMode = 'throw';
+                } else {
+                    dragMode = 'pull';
+                    playJellySound('pull');
+
+                    // Convert world hit point into rotated mesh local space!
+                    _localHit.copy(hitPoint);
+                    jellyMesh.worldToLocal(_localHit);
+
+                    let minDistSq = Infinity;
+                    let bestIdx = 0;
+                    for (let i = 0; i < vertexCount; i++) {
+                        const i3 = i * 3;
+                        const dx = originalPositions[i3] - _localHit.x;
+                        const dy = originalPositions[i3 + 1] - _localHit.y;
+                        const dz = originalPositions[i3 + 2] - _localHit.z;
+                        const dSq = dx * dx + dy * dy + dz * dz;
+                        if (dSq < minDistSq) {
+                            minDistSq = dSq;
+                            bestIdx = i;
+                        }
+                    }
+                    selectedVertexIndex = bestIdx;
+                    dragTargetPoint.copy(hitPoint);
+                }
+
+                lastMousePos.copy(hitPoint);
+                lastMoveTime = performance.now();
+            }
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            if (raycaster.ray.intersectPlane(dragPlane, planeIntersect)) {
+                const now = performance.now();
+                const dt = Math.max((now - lastMoveTime) / 1000, 0.008);
+
+                mouseVelocity.copy(planeIntersect).sub(lastMousePos).divideScalar(dt);
+                lastMousePos.copy(planeIntersect);
+                lastMoveTime = now;
+
+                if (dragMode === 'pull') {
+                    dragTargetPoint.copy(planeIntersect);
+                } else if (dragMode === 'throw') {
+                    jellyPos.copy(planeIntersect);
+                    jellyVel.set(0, 0, 0);
+                    if (jellyPos.y < groundY) jellyPos.y = groundY;
+                }
+            }
+        });
+
+        function endDrag() {
+            if (isDragging) {
+                if (dragMode === 'throw') {
+                    jellyVel.copy(mouseVelocity).multiplyScalar(0.016);
+                    jellyVel.clampLength(0, 0.6);
+                    playJellySound('bounce');
+                } else if (dragMode === 'pull') {
+                    playJellySound('bounce');
+                }
+            }
+            isDragging = false;
+            selectedVertexIndex = -1;
+        }
+
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+        window.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        // -------------------------------------------------------------
+        // Soft Body Physics Step (Zero-GC + Sleep Optimization)
+        // -------------------------------------------------------------
+        let normalRecalcCounter = 0;
+
+        function updateSoftBody() {
+            if (!jellyMesh) return;
+
+            if (!isDragging || dragMode !== 'throw') {
+                jellyVel.y += gravity;
+                jellyPos.add(jellyVel);
+
+                if (jellyPos.y <= groundY) {
+                    jellyPos.y = groundY;
+                    if (Math.abs(jellyVel.y) > 0.04) {
+                        playJellySound('bounce');
+                        const impactForce = Math.abs(jellyVel.y) * 4.0;
+                        for (let i = 0; i < vertexCount; i++) {
+                            const i3 = i * 3;
+                            const ox = originalPositions[i3];
+                            const oy = originalPositions[i3 + 1];
+                            const oz = originalPositions[i3 + 2];
+                            if (oy < 0) {
+                                vertexVelocities[i3 + 1] += impactForce * 0.4;
+                            } else {
+                                vertexVelocities[i3] += (ox > 0 ? 1 : -1) * impactForce * 0.25;
+                                vertexVelocities[i3 + 2] += (oz > 0 ? 1 : -1) * impactForce * 0.25;
+                            }
+                        }
+                    }
+                    jellyVel.y = -jellyVel.y * 0.52;
+                    if (Math.abs(jellyVel.y) < 0.005) jellyVel.y = 0;
+                    jellyVel.x *= 0.94;
+                    jellyVel.z *= 0.94;
+                }
+
+                jellyVel.x *= 0.985;
+                jellyVel.z *= 0.985;
+
+                const boundX = 14;
+                const boundZ = 8;
+                if (jellyPos.x > boundX) { jellyPos.x = boundX; jellyVel.x = -jellyVel.x * 0.6; }
+                if (jellyPos.x < -boundX) { jellyPos.x = -boundX; jellyVel.x = -jellyVel.x * 0.6; }
+                if (jellyPos.z > boundZ) { jellyPos.z = boundZ; jellyVel.z = -jellyVel.z * 0.6; }
+                if (jellyPos.z < -boundZ) { jellyPos.z = -boundZ; jellyVel.z = -jellyVel.z * 0.6; }
+            }
+
+            jellyMesh.position.copy(jellyPos);
+            jellyMesh.updateMatrixWorld();
+
+            const posAttr = jellyMesh.geometry.attributes.position;
+            const posArr = posAttr.array;
+
+            const isPulling = isDragging && dragMode === 'pull' && selectedVertexIndex !== -1;
+            let selX = 0, selY = 0, selZ = 0;
+            if (isPulling) {
+                _localTarget.copy(dragTargetPoint);
+                jellyMesh.worldToLocal(_localTarget);
+                const s3 = selectedVertexIndex * 3;
+                selX = originalPositions[s3];
+                selY = originalPositions[s3 + 1];
+                selZ = originalPositions[s3 + 2];
+            }
+
+            let maxEnergy = 0;
+
+            for (let i = 0; i < vertexCount; i++) {
+                const i3 = i * 3;
+                let cx = posArr[i3];
+                let cy = posArr[i3 + 1];
+                let cz = posArr[i3 + 2];
+
+                const hx = originalPositions[i3];
+                const hy = originalPositions[i3 + 1];
+                const hz = originalPositions[i3 + 2];
+
+                if (isPulling) {
+                    const ddx = hx - selX;
+                    const ddy = hy - selY;
+                    const ddz = hz - selZ;
+                    const dSq = ddx * ddx + ddy * ddy + ddz * ddz;
+                    if (dSq < pullInfluenceRadiusSq) {
+                        const dist = Math.sqrt(dSq);
+                        const falloff = Math.pow(1.0 - (dist / pullInfluenceRadius), 1.6) * 0.45;
+                        cx += (_localTarget.x - cx) * falloff;
+                        cy += (_localTarget.y - cy) * falloff;
+                        cz += (_localTarget.z - cz) * falloff;
+                    }
+                }
+
+                const dx = cx - hx;
+                const dy = cy - hy;
+                const dz = cz - hz;
+
+                let vx = (vertexVelocities[i3] - dx * springStiffness) * damping;
+                let vy = (vertexVelocities[i3 + 1] - dy * springStiffness) * damping;
+                let vz = (vertexVelocities[i3 + 2] - dz * springStiffness) * damping;
+
+                cx += vx;
+                cy += vy;
+                cz += vz;
+
+                vertexVelocities[i3] = vx;
+                vertexVelocities[i3 + 1] = vy;
+                vertexVelocities[i3 + 2] = vz;
+
+                posArr[i3] = cx;
+                posArr[i3 + 1] = cy;
+                posArr[i3 + 2] = cz;
+
+                const e = Math.abs(vx) + Math.abs(vy) + Math.abs(vz) + Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+                if (e > maxEnergy) maxEnergy = e;
+            }
+
+            if (isPulling || maxEnergy > 0.0008) {
+                posAttr.needsUpdate = true;
+                normalRecalcCounter++;
+                if (isPulling || (normalRecalcCounter & 1) === 0) {
+                    jellyMesh.geometry.computeVertexNormals();
+                }
+            }
+
+            if (jellyPos.y <= groundY + 0.05 && !isDragging) {
+                jellyMesh.rotation.y += 0.003;
+            }
+        }
+
+        // -------------------------------------------------------------
+        // Control Actions
+        // -------------------------------------------------------------
+        function setJellyColor(hex, name, el) {
+            if (jellyMaterial) {
+                jellyMaterial.color.setHex(hex);
+                rimLight.color.setHex(hex);
+            }
+            document.querySelectorAll('.flavor-btn').forEach(btn => btn.classList.remove('active'));
+            if (el) el.classList.add('active');
+            playJellySound('pull');
+        }
+
+        function updatePhysics() {
+            const wobbleVal = parseFloat(document.getElementById('wobble-slider').value);
+            const stiffVal = parseFloat(document.getElementById('stiffness-slider').value);
+
+            springStiffness = 0.02 + (stiffVal / 10) * 0.08;
+            damping = 0.78 + (wobbleVal / 10) * 0.18;
+        }
+
+        function dropNewJelly() {
+            jellyPos.set((Math.random() - 0.5) * 6, 12, (Math.random() - 0.5) * 4);
+            jellyVel.set((Math.random() - 0.5) * 0.1, 0, (Math.random() - 0.5) * 0.1);
+            playJellySound('bounce');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // -------------------------------------------------------------
+        // Main Animation Loop (Auto-Pauses when Window/Tab is Hidden!)
+        // -------------------------------------------------------------
+        let animId = null;
+        function animate() {
+            if (document.hidden) {
+                animId = null;
+                return;
+            }
+            animId = requestAnimationFrame(animate);
+            updateSoftBody();
+            renderer.render(scene, camera);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && animId === null) {
+                animate();
+            }
+        });
+
+        animate();
+    </script>
+</body>
+</html>

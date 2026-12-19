@@ -1,0 +1,30 @@
+# Core UI & System Monitoring (all PyQt6 apps)
+PyQt6>=6.5.0
+psutil>=5.9.0
+Pillow>=10.0.0
+
+# Modern Theme Apps (SonicRip, StreamVault, DeckView, ScriptPull, VoxType)
+customtkinter>=5.2.0
+
+# Media, Audio & Recording (Optional per app)
+yt-dlp>=2024.0.0
+youtube-transcript-api>=1.0.0
+pycaw>=20240210
+comtypes>=1.4.0
+pyperclip>=1.8.2
+
+# Document & Presentation Tools (MorphOrb, DeckView)
+PyMuPDF>=1.24.0
+pypdf>=4.0.0
+python-pptx>=1.0.0
+python-docx>=1.1.0
+openpyxl>=3.1.0
+pandas>=2.0.0
+
+# Voice Dictation (VoxType — choose Google or local Whisper)
+SpeechRecognition>=3.10.0
+# faster-whisper>=1.0.0
+# pyaudio>=0.2.14
+
+# Local Transfer QR Codes (AirBridge)
+qrcode>=7.4.0
