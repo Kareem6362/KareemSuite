@@ -4,14 +4,14 @@
 
 # KareemSuite
 
-**A unified, open-source 19-app Windows desktop studio built with Python, PyQt6 & CustomTkinter.**
+**A unified, open-source 20-app Windows desktop studio built with Python, PyQt6 & CustomTkinter.**
 
 One cohesive **3D Obsidian Dark & Warm Ivory Off-White** design system · Low-RAM system tray mode · Zero telemetry · 100% free forever.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg?style=for-the-badge)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6.svg?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Kareem6362/KareemSuite)
-[![Apps: 19](https://img.shields.io/badge/Apps-19%20Desktop%20Tools-f59e0b.svg?style=for-the-badge)](#app-gallery)
+[![Apps: 20](https://img.shields.io/badge/Apps-20%20Desktop%20Tools-f59e0b.svg?style=for-the-badge)](#app-gallery)
 
 </div>
 
@@ -64,6 +64,7 @@ Most free Windows utility tools are cluttered, ad-supported, inconsistent, or bl
 | <img src="logos/ScriptPull.png" width="48" alt="ScriptPull" /> | **ScriptPull** | YouTube transcript extractor (`youtube-transcript-api` v1.x + `yt-dlp` fallback) with timestamps, search & `.txt`/`.srt` export. | `python tools/quick_transcript_pro.py` |
 | <img src="logos/VoxType.png" width="48" alt="VoxType" /> | **VoxType** | Live voice-to-text dictation studio (Arabic & English, Google/Whisper) with `F9` quick toggle, Auto-Pour typing & compact floating pill. | `python apps/voxtype/app.py` |
 | <img src="logos/JellyCube.png" width="48" alt="JellyCube" /> | **JellyCube** | Interactive 3D soft-body physics desktop sandbox (Three.js + Web Audio) with automatic idle-pause when hidden. | `python tools/jelly_desktop.py` |
+| <img src="logos/KareemSuite.png" width="48" alt="QuickReader" /> | **QuickReader** | Neural text-to-speech reader (`edge-tts` + `pygame`) supporting Egyptian/Gulf Arabic & English voices for documents and copied text. | `python tools/quick_reader_pro.py` |
 
 ---
 
